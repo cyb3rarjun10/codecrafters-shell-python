@@ -8,9 +8,10 @@ def main():
         if command=="exit":
             break
         if command.startswith("echo"):
-            text=command[5:]
+            text=command[5:].lstrip()
             print(text)
-    pass
+        else:
+            print(f"{command}: command not found")
 
 
 if __name__ == "__main__":
