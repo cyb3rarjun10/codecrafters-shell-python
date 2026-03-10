@@ -7,7 +7,9 @@ def main():
         command=input()
         if command=="exit":
             break
-        print(f"{command}: command not found")
+        if command.startswith("echo"):
+            text=command[5:]
+            print(text)
     pass
 
 
