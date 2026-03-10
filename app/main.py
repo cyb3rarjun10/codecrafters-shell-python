@@ -14,6 +14,8 @@ def main():
             text=command[5:].lstrip()
             if text=="echo" or text=="exit" or text=="type":
                 print(f"{text} is a shell builtin")
+            else:
+                print(f"{text} not found")
         else:
             print(f"{command}: command not found")
 
