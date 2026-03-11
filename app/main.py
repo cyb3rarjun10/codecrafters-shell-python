@@ -42,17 +42,14 @@ def main():
             args = parts[1:]
 
             path_dirs = os.environ["PATH"].split(":")
-            found = False
 
             for directory in path_dirs:
                 full_path = os.path.join(directory, cmd)
 
                 if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
-                    subprocess.run([full_path] + args)
-                    found = True
+                    subprocess.run([cmd] + args, executable=full_path)
                     break
-
-            if not found:
+            else:
                 print(f"{cmd}: command not found")
 
 
