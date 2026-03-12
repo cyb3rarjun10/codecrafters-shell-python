@@ -3,56 +3,61 @@ import os
 import subprocess
 
 
+def parse(user_input):
+    parts = user_input.split(maxsplit=1)
+    return parts[0], parts[1] if len(parts) > 1 else None
+
+
+def type_command(args):
+    if not args:
+        return
+
+    command, _ = parse(args)
+    if command in builtins:
+        print(f"{command} is a shell builtin")
+        return
+
+    exec_path = get_exec_path(command)
+    if exec_path:
+        print(f"{command} is {exec_path}")
+        return
+
+    print(f"{command}: not found")
+    return
+
+
+def get_exec_path(command) -> str | None:
+    for path in os.environ["PATH"].split(os.pathsep):
+        file_path = os.path.join(path, command)
+        if os.path.exists(file_path) and os.access(file_path, os.X_OK):
+            return file_path
+    return None
+
+
+builtins = {
+    "exit": lambda args: sys.exit(0),
+    "echo": lambda args: print(args),
+    "type": lambda args: type_command(args),
+    "pwd": lambda args: print(os.getcwd()),
+}
+
+
 def main():
     while True:
-        sys.stdout.write("$ ")
-        command = input()
+        line = input("$ ")
+        command, args = parse(line)
+        function = builtins.get(command)
+        if function:
+            function(args)
+            continue
 
-        if command == "exit":
-            break
+        command_exec_path = get_exec_path(command)
+        if command_exec_path:
+            subprocess.run([command] + args.split())
+            continue
 
-        if command.startswith("echo"):
-            text = command[5:].lstrip()
-            print(text)
-
-        elif command.startswith("type"):
-            text = command[5:].lstrip()
-
-            if text == "echo" or text == "exit" or text == "type":
-                print(f"{text} is a shell builtin")
-
-            else:
-                path_dirs = os.environ["PATH"].split(":")
-                found = False
-
-                for directory in path_dirs:
-                    full_path = os.path.join(directory, text)
-
-                    if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
-                        print(f"{text} is {full_path}")
-                        found = True
-                        break
-
-                if not found:
-                    print(f"{text}: not found")
-
-        else:
-            parts = command.split()
-            cmd = parts[0]
-            args = parts[1:]
-
-            path_dirs = os.environ["PATH"].split(":")
-
-            for directory in path_dirs:
-                full_path = os.path.join(directory, cmd)
-
-                if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
-                    subprocess.run([cmd] + args, executable=full_path)
-                    break
-            else:
-                print(f"{cmd}: command not found")
+        print(f"{command}: command not found")
 
 
 if __name__ == "__main__":
     main()
-
