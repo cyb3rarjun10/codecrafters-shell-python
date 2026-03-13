@@ -39,6 +39,9 @@ builtins = {
     "echo": lambda args: print(args),
     "type": lambda args: type_command(args),
     "pwd": lambda args: print(os.getcwd()),
+    "cd": lambda *args: os.chdir(args[0])
+    if args and os.path.isdir(args[0])
+    else print(f"cd: {args[0]}: No such file or directory"),
 }
 
 
